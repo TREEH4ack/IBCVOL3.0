@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bagan Turnamen Badminton - Murid & Guru</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            court: {
+              950: '#06110e',
+              900: '#0a1c17',
+              800: '#102b24',
+              700: '#163d33',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom Scrollbar for Bracket Viewport */
+    .bracket-scroll::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+    .bracket-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 8px;
+    }
+    .bracket-scroll::-webkit-scrollbar-thumb {
+      background: #10b981;
+      border-radius: 8px;
+    }
+    .bracket-scroll::-webkit-scrollbar-thumb:hover {
+      background: #059669;
+    }
+
+    /* Subtle Court Line Background */
+    .court-pattern {
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.12), transparent 60%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    .light .court-pattern {
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08), transparent 60%),
+        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    /* Highlight Pulse Animation */
+    @keyframes matchHighlight {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.85), 0 10px 25px -5px rgba(245, 158, 11, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.4), 0 10px 25px -5px rgba(245, 158, 11, 0.2); }
+    }
+    .search-match-active {
+      animation: matchHighlight 1.8s infinite;
+      border-color: #f59e0b !important;
+      z-index: 20;
+    }
+
+    /* Live indicator pulse */
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+    .live-dot {
+      animation: pulseDot 1.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300 court-pattern">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-slate-900/85 dark:bg-slate-900/85 border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        
+        <!-- Brand & Title -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/25 text-white shrink-0">
+              <!-- Shuttlecock SVG Icon -->
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 18a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>
+                <path d="M9.5 18.5 5 5l5 3 2-5 2 5 5-3-4.5 13.5"/>
+                <path d="M7.5 12h9"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">
+                  BADMINTON CHAMPIONSHIP
+                </h1>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  OFFICIAL BRACKET
+                </span>
+              </div>
+              <p class="text-xs text-slate-400">Bagan Pertandingan Resmi Kategori Murid & Guru</p>
+            </div>
+          </div>
+
+          <!-- Theme Toggle Mobile -->
+          <button id="themeToggleMobile" onclick="toggleTheme()" class="lg:hidden p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" title="Ganti Tema Terang/Gelap">
+            <i class="fas fa-sun text-amber-400" id="themeIconMobile"></i>
+          </button>
+        </div>
+
+        <!-- Right Controls: Status Badge, Admin Button, Theme Toggle -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Cloud Sync Status -->
+          <div id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/90 border border-slate-700 text-slate-300">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 live-dot"></span>
+            <span id="syncText">Menghubungkan...</span>
+          </div>
+
+          <!-- Access Mode Indicator -->
+          <div id="modeBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300">
+            <i id="modeIcon" class="fas fa-eye text-sky-400"></i>
+            <span id="modeText">Mode Pengunjung (Hanya Lihat)</span>
+          </div>
+
+          <!-- Admin Login / Logout Button -->
+          <button id="adminAuthBtn" onclick="handleAdminAuthClick()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 shadow-md shadow-amber-500/20 transition cursor-pointer">
+            <i class="fas fa-lock"></i>
+            <span id="adminBtnText">Login Admin</span>
+          </button>
+
+          <!-- Theme Toggle Desktop -->
+          <button id="themeToggleDesktop" onclick="toggleTheme()" class="hidden lg:inline-flex p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer" title="Ganti Tema Terang/Gelap">
+            <i class="fas fa-sun text-amber-400" id="themeIconDesktop"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Search Bar -->
+      <div class="mt-3.5 pt-3 border-t border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Category Tabs -->
+        <div class="flex items-center gap-2 bg-slate-950/70 p-1 rounded-xl border border-slate-800 w-full md:w-auto">
+          <button id="tabMurid" onclick="switchCategory('murid')" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-md shadow-emerald-600/25">
+            <i class="fas fa-user-graduate"></i>
+            <span>Bagan Murid</span>
+            <span class="px-1.5 py-0.5 text-[10px] rounded-md bg-black/25">18 Tim</span>
+          </button>
+          <button id="tabGuru" onclick="switchCategory('guru')" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white hover:bg-slate-800/70">
+            <i class="fas fa-chalkboard-teacher"></i>
+            <span>Bagan Guru</span>
+            <span class="px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800">11 Tim</span>
+          </button>
+          <button id="tabJadwal" onclick="switchCategory('summary')" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white hover:bg-slate-800/70">
+            <i class="fas fa-list-check"></i>
+            <span>Ringkasan</span>
+          </button>
+        </div>
+
+        <!-- Search & Admin Toolbar -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 sm:w-64">
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input 
+              type="text" 
+              id="searchPlayerInput" 
+              oninput="handleSearch(this.value)"
+              placeholder="Cari nama peserta / kelas..." 
+              class="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-xs sm:text-sm text-white placeholder-slate-500 outline-none transition"
+            />
+            <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+              <i class="fas fa-times-circle"></i>
+            </button>
+          </div>
+
+          <!-- Admin Reset Button (Only visible in Admin Mode) -->
+          <button id="adminResetBtn" onclick="openResetModal()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 transition cursor-pointer">
+            <i class="fas fa-rotate-left"></i>
+            <span>Reset Bagan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ADMIN BANNER (Shown when Admin is logged in) -->
+  <div id="adminBanner" class="hidden bg-gradient-to-r from-amber-500/15 via-emerald-500/15 to-amber-500/15 border-b border-amber-500/30 px-4 py-2 text-center text-xs text-amber-200">
+    <i class="fas fa-shield-halved text-amber-400 mr-1.5"></i>
+    <strong>Mode Admin Aktif:</strong> Klik pada <strong>kotak pertandingan</strong> atau tombol <strong>Edit (<i class="fas fa-pen"></i>)</strong> untuk mengisi skor, menetapkan pemenang (otomatis maju ke babak berikutnya), atau mengubah nama peserta.
+  </div>
+
+  <!-- SEARCH FEEDBACK BAR -->
+  <div id="searchFeedback" class="hidden max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-3">
+    <div class="bg-amber-500/15 border border-amber-500/40 rounded-xl px-4 py-2 flex items-center justify-between text-xs text-amber-300">
+      <span id="searchFeedbackText">Menampilkan hasil pencarian...</span>
+      <button onclick="clearSearch()" class="underline font-semibold hover:text-amber-200">Hapus Filter</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6">
+    
+    <!-- CATEGORY INFO HEADER -->
+    <div id="categoryHeader" class="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/75 border border-slate-800 rounded-2xl p-4 shadow-md">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="categoryBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            KATEGORI MURID
+          </span>
+          <span id="categorySubBadge" class="text-xs text-slate-400 font-medium">Sistem Gugur • 32 Besar ke Final</span>
+        </div>
+        <h2 id="categoryTitle" class="font-display font-bold text-lg sm:text-xl text-white mt-1">
+          Bagan Pertandingan Badminton Kategori Murid
+        </h2>
+      </div>
+
+      <!-- Quick Stats Cards -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Total Tim</div>
+          <div id="statTeams" class="font-display font-extrabold text-base sm:text-lg text-emerald-400">18</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Total Match</div>
+          <div id="statMatches" class="font-display font-extrabold text-base sm:text-lg text-amber-400">18</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Selesai</div>
+          <div id="statCompleted" class="font-display font-extrabold text-base sm:text-lg text-sky-400">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BRACKET VIEWPORT (Murid & Guru Tree) -->
+    <div id="bracketViewport" class="bg-slate-900/60 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <!-- Hint for horizontal scroll on mobile -->
+      <div class="bg-slate-950/70 px-4 py-2 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+        <span><i class="fas fa-arrows-left-right text-emerald-400 mr-1.5"></i>Geser ke samping untuk melihat seluruh babak hingga Final</span>
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/30 border border-emerald-500"></span> Pemenang</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500/20 border border-amber-500/50"></span> BYE</span>
+        </div>
+      </div>
+
+      <!-- Scrollable SVG + HTML Bracket Container -->
+      <div id="bracketScrollContainer" class="bracket-scroll overflow-x-auto overflow-y-auto p-6 relative">
+        <div id="bracketCanvas" class="relative mx-auto" style="min-height: 820px;">
+          <!-- Connector Lines SVG Layer -->
+          <svg id="bracketSvgLayer" class="absolute inset-0 pointer-events-none z-0"></svg>
+          <!-- Match Cards Layer -->
+          <div id="bracketCardsLayer" class="relative z-10"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY / SCHEDULE VIEW (Optional Tab) -->
+    <div id="summaryViewport" class="hidden space-y-6">
+      <!-- Champion Podium Banner if Finals Decided -->
+      <div id="podiumSection" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Murid Champion Card -->
+        <div class="bg-gradient-to-br from-slate-900 to-emerald-950/40 border border-emerald-500/30 rounded-2xl p-5 shadow-lg">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400"><i class="fas fa-trophy mr-1.5"></i>Juara Kategori Murid</span>
+            <span class="text-xs text-slate-400">Final M21</span>
+          </div>
+          <div id="muridChampionDisplay" class="text-lg font-display font-extrabold text-white">
+            Menunggu Hasil Final...
+          </div>
+          <div id="muridRunnerUpDisplay" class="text-xs text-slate-400 mt-1">
+            Runner-up: -
+          </div>
+        </div>
+
+        <!-- Guru Champion Card -->
+        <div class="bg-gradient-to-br from-slate-900 to-amber-950/40 border border-amber-500/30 rounded-2xl p-5 shadow-lg">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400"><i class="fas fa-trophy mr-1.5"></i>Juara Kategori Guru</span>
+            <span class="text-xs text-slate-400">Final Guru</span>
+          </div>
+          <div id="guruChampionDisplay" class="text-lg font-display font-extrabold text-white">
+            Menunggu Hasil Final...
+          </div>
+          <div id="guruRunnerUpDisplay" class="text-xs text-slate-400 mt-1">
+            Runner-up: -
+          </div>
+        </div>
+      </div>
+
+      <!-- Tables for Murid & Guru -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-950/60 border-b border-slate-800 flex items-center justify-between">
+            <h3 class="font-display font-bold text-sm text-emerald-400"><i class="fas fa-user-graduate mr-2"></i>Daftar Pertandingan Murid</h3>
+          </div>
+          <div id="summaryTableMurid" class="divide-y divide-slate-800/70 max-h-[550px] overflow-y-auto"></div>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-950/60 border-b border-slate-800 flex items-center justify-between">
+            <h3 class="font-display font-bold text-sm text-amber-400"><i class="fas fa-chalkboard-teacher mr-2"></i>Daftar Pertandingan Guru (32 Besar)</h3>
+          </div>
+          <div id="summaryTableGuru" class="divide-y divide-slate-800/70 max-h-[550px] overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/90 py-4 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>&copy; 2026 Panitia Turnamen Badminton Sekolah • Data Bagan Real-Time</span>
+      <div class="flex items-center gap-4">
+        <span>Pengunjung: Hanya Lihat</span>
+        <span>•</span>
+        <button onclick="handleAdminAuthClick()" class="text-amber-500 hover:underline font-medium cursor-pointer">Akses Panel Admin</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADMIN LOGIN MODAL                                            -->
+  <!-- ===================================================================== -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+            <i class="fas fa-key"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-white">Login Admin Panitia</h3>
+            <p class="text-xs text-slate-400">Masukkan sandi untuk mengedit bagan & skor</p>
+          </div>
+        </div>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password Admin</label>
+          <input 
+            type="password" 
+            id="adminPasswordInput" 
+            placeholder="Masukkan password..." 
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-sm text-white outline-none"
+            required
+          />
+          <p class="text-[11px] text-slate-400 mt-1.5">
+            <i class="fas fa-info-circle text-sky-400 mr-1"></i>Password default panitia: <code class="px-1.5 py-0.5 bg-slate-800 rounded text-amber-300 font-mono">admin123</code>
+          </p>
+        </div>
+
+        <div id="loginErrorMsg" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
+          Password salah! Silakan coba lagi.
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 shadow-lg shadow-amber-500/20 transition cursor-pointer">
+            Masuk Mode Admin
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: MATCH EDITOR MODAL (ADMIN ONLY)                              -->
+  <!-- ===================================================================== -->
+  <div id="matchEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <span id="editMatchBadge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/20 text-emerald-400">MATCH M1</span>
+          <h3 id="editMatchTitle" class="font-display font-bold text-base text-white mt-1">Edit Pertandingan</h3>
+        </div>
+        <button onclick="closeMatchEditor()" class="text-slate-400 hover:text-white p-1.5 rounded-lg">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveMatchEdit(event)" class="mt-4 space-y-4">
+        <!-- Status Pertandingan -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Status Pertandingan</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="matchStatus" value="upcoming" class="peer sr-only" />
+              <div class="text-center py-2 px-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-950 text-slate-400 peer-checked:border-sky-500 peer-checked:bg-sky-500/15 peer-checked:text-sky-300 transition">
+                Belum Mulai
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="matchStatus" value="live" class="peer sr-only" />
+              <div class="text-center py-2 px-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-950 text-slate-400 peer-checked:border-amber-500 peer-checked:bg-amber-500/15 peer-checked:text-amber-300 transition">
+                🔴 Live / Main
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="matchStatus" value="completed" class="peer sr-only" />
+              <div class="text-center py-2 px-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-950 text-slate-400 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/15 peer-checked:text-emerald-300 transition">
+                ✅ Selesai
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Team A Input & Score -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Tim Atas (Slot 1)</span>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 cursor-pointer">
+              <input type="radio" name="matchWinner" value="A" id="winnerRadioA" class="accent-emerald-500 w-4 h-4" />
+              <span>Tetapkan Pemenang</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="editTeamAName" class="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white outline-none focus:border-emerald-500" placeholder="Nama Tim A" />
+            <input type="text" id="editTeamAScore" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white font-mono text-center outline-none focus:border-emerald-500" placeholder="Skor (21-18)" />
+          </div>
+        </div>
+
+        <!-- Team B Input & Score -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Tim Bawah (Slot 2)</span>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 cursor-pointer">
+              <input type="radio" name="matchWinner" value="B" id="winnerRadioB" class="accent-emerald-500 w-4 h-4" />
+              <span>Tetapkan Pemenang</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="editTeamBName" class="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white outline-none focus:border-emerald-500" placeholder="Nama Tim B" />
+            <input type="text" id="editTeamBScore" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white font-mono text-center outline-none focus:border-emerald-500" placeholder="Skor (15-21)" />
+          </div>
+        </div>
+
+        <!-- Clear Winner Option -->
+        <div class="flex items-center justify-between text-xs">
+          <button type="button" onclick="clearMatchWinnerSelection()" class="text-slate-400 hover:text-rose-400 underline cursor-pointer">
+            Batalkan pilihan pemenang
+          </button>
+          <span class="text-slate-500">Pemenang otomatis masuk ke babak lanjut</span>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+          <button type="button" onclick="closeMatchEditor()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+            <i class="fas fa-save mr-1.5"></i>Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: RESET CONFIRMATION MODAL                                     -->
+  <!-- ===================================================================== -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 text-rose-400 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center">
+          <i class="fas fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-base text-white">Reset Seluruh Bagan?</h3>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed mb-5">
+        Tindakan ini akan mengembalikan semua skor, status pertandingan, dan pemenang pada kategori <strong id="resetCategoryLabel" class="text-amber-400">Murid</strong> ke kondisi awal turnamen.
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+          Batal
+        </button>
+        <button onclick="confirmResetBracket()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/25 cursor-pointer">
+          Ya, Reset Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium">
+      <i id="toastIcon" class="fas fa-check-circle text-emerald-400 text-sm"></i>
+      <span id="toastMessage">Perubahan disimpan</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE & APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // -----------------------------------------------------------------------
+    // 1. INITIAL DATA DEFINITIONS (EXACT ORDER & OPPONENTS AS REQUESTED)
+    // -----------------------------------------------------------------------
+    function getInitialMuridData() {
+      return {
+        // BABAK 1 (Penyisihan Awal - Kolom 1)
+        M1: {
+          id: 'M1', code: 'M1', round: 1, roundName: 'Babak 1 (Penyisihan)',
+          teamA: 'Yuanita M. R. S. / Steven G. M.',
+          teamB: 'Naura Fadilah / Renata',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M11', nextSlot: 'B',
+          x: 20, y: 20
+        },
+        M2: {
+          id: 'M2', code: 'M2', round: 1, roundName: 'Babak 1 (Penyisihan)',
+          teamA: 'Rifat Abdillah / Daniella Raifa N. P.',
+          teamB: 'Febi / Rasti',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M11', nextSlot: 'A',
+          x: 20, y: 125
+        },
+        M3: {
+          id: 'M3', code: 'M3', round: 1, roundName: 'Babak 1 (Penyisihan)',
+          teamA: 'Alicia Azzahra / Rania Khayyira S.',
+          teamB: 'Ibnu Nizham A. G. / Evanda A. S.',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M10_BYE2', nextSlot: 'B',
+          x: 20, y: 245
+        },
+        M4: {
+          id: 'M4', code: 'M4', round: 1, roundName: 'Babak 1 (Penyisihan)',
+          teamA: 'Kevin August / Hamzah (XI-3 & XI-2)',
+          teamB: 'Iqbal / Ikky (XI-3)',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M12', nextSlot: 'A',
+          x: 20, y: 365
+        },
+        M5: {
+          id: 'M5', code: 'M5', round: 1, roundName: 'Babak 1 (Penyisihan)',
+          teamA: 'Faathir Rizky / Fairuz Ramzi (XII-4 & XII-5)',
+          teamB: 'Arya Fatkhur Rohman / Safin Rangga Aditya (XII-4)',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M12', nextSlot: 'B',
+          x: 20, y: 470
+        },
+        M6: {
+          id: 'M6', code: 'M6', round: 1, roundName: 'Babak 1 (Penyisihan)',
+          teamA: 'Muhamad Zaenaldi Agustian Saputra / Andika Pratama',
+          teamB: 'Rifat / Hafizh (XI-2)',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M13', nextSlot: 'A',
+          x: 20, y: 590
+        },
+        M7: {
+          id: 'M7', code: 'M7', round: 1, roundName: 'Babak 1 (Penyisihan)',
+          teamA: 'Agus / Azzam (XII-6)',
+          teamB: 'Rafiq / Kenzie',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M13', nextSlot: 'B',
+          x: 20, y: 695
+        },
+        M8: {
+          id: 'M8', code: 'M8', round: 1, roundName: 'Babak 1 (Penyisihan)',
+          teamA: 'Rifanasya N. Putra / Fahmi Azis H. (XI-5)',
+          teamB: 'Muhammad Aryo Haditio / Afna Fatkhurohman (X-6 & X-2)',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M14', nextSlot: 'A',
+          x: 20, y: 815
+        },
+        M9: {
+          id: 'M9', code: 'M9', round: 1, roundName: 'Babak 1 (Penyisihan)',
+          teamA: 'Geza Akhtar Buana / Rifky Kurnia (X-4 & X-3)',
+          teamB: 'Galang Heru Saputra / Tunjung Willys (XII)',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M14', nextSlot: 'B',
+          x: 20, y: 920
+        },
+
+        // BABAK 2 (16 Besar - Kolom 2, sesuai tata letak PDF)
+        M11: {
+          id: 'M11', code: 'M11', round: 2, roundName: 'Babak 2 (16 Besar)',
+          teamA: 'Menunggu Pemenang M2',
+          teamB: 'Menunggu Pemenang M1',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M17_BYE1', nextSlot: 'B',
+          x: 340, y: 72
+        },
+        M10_BYE2: {
+          id: 'M10_BYE2', code: 'BYE 2', round: 2, roundName: 'Babak 2 (Slot BYE 2)',
+          teamA: 'BYE 2 (Lolos Otomatis)',
+          teamB: 'Menunggu Pemenang M3',
+          isByeSlot: 'A',
+          scoreA: 'BYE', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M16', nextSlot: 'B',
+          x: 340, y: 245
+        },
+        M12: {
+          id: 'M12', code: 'M12', round: 2, roundName: 'Babak 2 (16 Besar)',
+          teamA: 'Menunggu Pemenang M4',
+          teamB: 'Menunggu Pemenang M5',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M16', nextSlot: 'A',
+          x: 340, y: 417
+        },
+        M13: {
+          id: 'M13', code: 'M13', round: 2, roundName: 'Babak 2 (16 Besar)',
+          teamA: 'Menunggu Pemenang M6',
+          teamB: 'Menunggu Pemenang M7',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M19', nextSlot: 'A',
+          x: 340, y: 642
+        },
+        M14: {
+          id: 'M14', code: 'M14', round: 2, roundName: 'Babak 2 (16 Besar)',
+          teamA: 'Menunggu Pemenang M8',
+          teamB: 'Menunggu Pemenang M9',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M18_BYE3', nextSlot: 'B',
+          x: 340, y: 867
+        },
+
+        // BABAK 3 (Perempat Final / Quarterfinals - Kolom 3)
+        M17_BYE1: {
+          id: 'M17_BYE1', code: 'BYE 1', round: 3, roundName: 'Perempat Final (BYE 1)',
+          teamA: 'BYE 1 (Slot Undian)',
+          teamB: 'Menunggu Pemenang M11',
+          isByeSlot: 'A',
+          scoreA: 'BYE', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M20', nextSlot: 'A',
+          x: 660, y: 135
+        },
+        M16: {
+          id: 'M16', code: 'M16', round: 3, roundName: 'Perempat Final (QF)',
+          teamA: 'Menunggu Pemenang M12',
+          teamB: 'Menunggu Pemenang BYE 2',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M20', nextSlot: 'B',
+          x: 660, y: 330
+        },
+        M18_BYE3: {
+          id: 'M18_BYE3', code: 'BYE 3', round: 3, roundName: 'Perempat Final (BYE 3)',
+          teamA: 'BYE 3 (Slot Undian)',
+          teamB: 'Menunggu Pemenang M14',
+          isByeSlot: 'A',
+          scoreA: 'BYE', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M19', nextSlot: 'B',
+          x: 660, y: 800
+        },
+
+        // BABAK 4 (Semifinal - Kolom 4)
+        M20: {
+          id: 'M20', code: 'M20', round: 4, roundName: 'Semifinal 1',
+          teamA: 'Menunggu Pemenang BYE 1',
+          teamB: 'Menunggu Pemenang M16',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M21', nextSlot: 'A',
+          x: 980, y: 232
+        },
+        M19: {
+          id: 'M19', code: 'M19', round: 4, roundName: 'Semifinal 2',
+          teamA: 'Menunggu Pemenang M13',
+          teamB: 'Menunggu Pemenang BYE 3',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'M21', nextSlot: 'B',
+          x: 980, y: 720
+        },
+
+        // BABAK 5 (Final - Kolom 5)
+        M21: {
+          id: 'M21', code: 'M21', round: 5, roundName: 'FINAL MURID',
+          teamA: 'Menunggu Pemenang M20',
+          teamB: 'Menunggu Pemenang M19',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: null, nextSlot: null,
+          isFinal: true,
+          x: 1300, y: 476
+        }
+      };
+    }
+
+    function getInitialGuruData() {
+      return {
+        // BABAK 32 BESAR GURU (6 Pertandingan, 11 Pasangan, 1 BYE #32)
+        GM11: {
+          id: 'GM11', code: 'Match 11', round: 1, roundName: 'Babak 32 Besar Guru',
+          teamA: '(#21) Pak Sutardi / Bu Mutia',
+          teamB: '(#22) Ms Nanio / Pak Hendra',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'GQF1', nextSlot: 'A',
+          x: 30, y: 40
+        },
+        GM12: {
+          id: 'GM12', code: 'Match 12', round: 1, roundName: 'Babak 32 Besar Guru',
+          teamA: '(#23) Pak Agung / Bu Diana',
+          teamB: '(#24) Ms Ruby / Pak Anrey',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'GQF1', nextSlot: 'B',
+          x: 30, y: 165
+        },
+        GM13: {
+          id: 'GM13', code: 'Match 13', round: 1, roundName: 'Babak 32 Besar Guru',
+          teamA: '(#25) Pak Adi / Bu Dwi',
+          teamB: '(#26) Ms Karina / Pak Salam',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'GQF2', nextSlot: 'A',
+          x: 30, y: 310
+        },
+        GM14: {
+          id: 'GM14', code: 'Match 14', round: 1, roundName: 'Babak 32 Besar Guru',
+          teamA: '(#27) Bu Imas / Pak Adri',
+          teamB: '(#28) Bu Nita / Pak Dodhy',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'GQF2', nextSlot: 'B',
+          x: 30, y: 435
+        },
+        GM15: {
+          id: 'GM15', code: 'Match 15', round: 1, roundName: 'Babak 32 Besar Guru',
+          teamA: '(#29) Bu Ima / Pak Marshal',
+          teamB: '(#30) Bu Titin / Fadlan',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'GSF2', nextSlot: 'A',
+          x: 30, y: 580
+        },
+        GM16: {
+          id: 'GM16', code: 'Match 16', round: 1, roundName: 'Babak 32 Besar (BYE #32)',
+          teamA: '(#31) Bu Shofi / Pak Dzul',
+          teamB: '(#32) Slot Kosong #32 (BYE)',
+          isByeSlot: 'B',
+          scoreA: 'LOLOS', scoreB: 'BYE', winner: 'A', status: 'completed',
+          nextMatch: 'GSF2', nextSlot: 'B',
+          x: 30, y: 705
+        },
+
+        // BABAK 16 BESAR / PEREMPAT FINAL GURU (Kolom 2)
+        GQF1: {
+          id: 'GQF1', code: '16 Besar A', round: 2, roundName: 'Babak 16 Besar Guru',
+          teamA: 'Menunggu Pemenang Match 11',
+          teamB: 'Menunggu Pemenang Match 12',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'GSF1', nextSlot: 'A',
+          x: 370, y: 102
+        },
+        GQF2: {
+          id: 'GQF2', code: '16 Besar B', round: 2, roundName: 'Babak 16 Besar Guru',
+          teamA: 'Menunggu Pemenang Match 13',
+          teamB: 'Menunggu Pemenang Match 14',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'GSF1', nextSlot: 'B',
+          x: 370, y: 372
+        },
+
+        // BABAK SEMIFINAL GURU (Kolom 3)
+        GSF1: {
+          id: 'GSF1', code: 'Semifinal 1', round: 3, roundName: 'Semifinal Guru 1',
+          teamA: 'Menunggu Pemenang 16 Besar A',
+          teamB: 'Menunggu Pemenang 16 Besar B',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'GFINAL', nextSlot: 'A',
+          x: 710, y: 237
+        },
+        GSF2: {
+          id: 'GSF2', code: 'Semifinal 2', round: 3, roundName: 'Semifinal Guru 2',
+          teamA: 'Menunggu Pemenang Match 15',
+          teamB: '(#31) Bu Shofi / Pak Dzul',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: 'GFINAL', nextSlot: 'B',
+          x: 710, y: 642
+        },
+
+        // BABAK FINAL GURU (Kolom 4)
+        GFINAL: {
+          id: 'GFINAL', code: 'FINAL GURU', round: 4, roundName: 'FINAL KATEGORI GURU',
+          teamA: 'Menunggu Pemenang Semifinal 1',
+          teamB: 'Menunggu Pemenang Semifinal 2',
+          scoreA: '', scoreB: '', winner: null, status: 'upcoming',
+          nextMatch: null, nextSlot: null,
+          isFinal: true,
+          x: 1050, y: 440
+        }
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. APPLICATION STATE & FIREBASE REAL-TIME SYNC (CROSS-DEVICE)
+    // -----------------------------------------------------------------------
+    let appState = {
+      currentCategory: 'murid', // 'murid' | 'guru' | 'summary'
+      isAdmin: false,
+      searchQuery: '',
+      editingMatchId: null,
+      lastRemoteTimestamp: null,
+      data: {
+        murid: getInitialMuridData(),
+        guru: getInitialGuruData()
+      }
+    };
+
+    const ADMIN_PASS = 'admin123';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isFirebaseReady = false;
+    let isLocalSaving = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'badminton-school-tourney';
+
+    async function initCloudSync() {
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        updateSyncIndicator('error', 'Konfigurasi Cloud Tidak Tersedia');
+        renderAll();
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // RULE 3: Auth Before Queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          updateSyncIndicator('error', 'Gagal Autentikasi Cloud');
+          renderAll();
+          return;
+        }
+
+        isFirebaseReady = true;
+        updateSyncIndicator('live', 'Tersinkronisasi Live');
+
+        // RULE 1: Strict Public Path for Real-Time Cross-Device Sharing
+        const bracketDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'brackets', 'tournament_live');
+
+        onSnapshot(bracketDocRef, async (snapshot) => {
+          if (snapshot.exists()) {
+            const remoteData = snapshot.data();
+            if (remoteData.murid && remoteData.guru) {
+              const isRemoteUpdate = appState.lastRemoteTimestamp !== null &&
+                                     remoteData.updatedAt !== appState.lastRemoteTimestamp &&
+                                     !isLocalSaving;
+
+              appState.data.murid = remoteData.murid;
+              appState.data.guru = remoteData.guru;
+              appState.lastRemoteTimestamp = remoteData.updatedAt || null;
+
+              renderAll();
+
+              if (isRemoteUpdate) {
+                showToast('Bagan diperbarui secara real-time oleh Admin!', 'info');
+              }
+            }
+          } else {
+            // Seed database with initial Murid & Guru bracket if empty
+            await persistDataToCloud(true);
+          }
+        }, (error) => {
+          console.error('Firestore onSnapshot error:', error);
+          updateSyncIndicator('error', 'Koneksi Terputus');
+          renderAll();
+        });
+
+      } catch (error) {
+        console.error('Firebase initialization failed:', error);
+        updateSyncIndicator('error', 'Mode Offline');
+        renderAll();
+      }
+    }
+
+    async function persistDataToCloud(isInitialSeed = false) {
+      if (!isFirebaseReady || !db || !currentUser) {
+        showToast('Tidak terhubung ke server cloud.', 'info');
+        return;
+      }
+
+      try {
+        isLocalSaving = true;
+        updateSyncIndicator('syncing', 'Menyimpan...');
+        const timestamp = new Date().toISOString();
+        appState.lastRemoteTimestamp = timestamp;
+
+        const bracketDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'brackets', 'tournament_live');
+        await setDoc(bracketDocRef, {
+          murid: appState.data.murid,
+          guru: appState.data.guru,
+          updatedAt: timestamp,
+          updatedBy: currentUser.uid
+        });
+
+        updateSyncIndicator('live', 'Tersinkronisasi Live');
+        if (isInitialSeed) {
+          renderAll();
+        }
+      } catch (err) {
+        console.error('Firestore save error:', err);
+        updateSyncIndicator('error', 'Gagal Menyimpan');
+        showToast('Gagal menyinkronkan ke cloud. Periksa koneksi internet.', 'info');
+      } finally {
+        setTimeout(() => { isLocalSaving = false; }, 400);
+      }
+    }
+
+    function updateSyncIndicator(state, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncText');
+      if (!dot || !label) return;
+
+      if (state === 'live') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 live-dot';
+      } else if (state === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400 live-dot';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+      }
+      label.textContent = text;
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. BRACKET PROGRESSION LOGIC (AUTO-ADVANCE WINNERS)
+    // -----------------------------------------------------------------------
+    function propagateWinners(categoryKey) {
+      const bracket = appState.data[categoryKey];
+      // Sort matches by round ascending so propagation cascades cleanly
+      const sortedMatches = Object.values(bracket).sort((a, b) => a.round - b.round);
+
+      sortedMatches.forEach(match => {
+        if (!match.nextMatch || !bracket[match.nextMatch]) return;
+        const targetMatch = bracket[match.nextMatch];
+
+        let advancingName = null;
+        if (match.winner === 'A') {
+          advancingName = match.teamA;
+        } else if (match.winner === 'B') {
+          advancingName = match.teamB;
+        }
+
+        if (advancingName) {
+          if (match.nextSlot === 'A') {
+            targetMatch.teamA = advancingName;
+          } else if (match.nextSlot === 'B') {
+            targetMatch.teamB = advancingName;
+          }
+        } else {
+          // Restore placeholder label if winner is cleared
+          const placeholder = `Menunggu Pemenang ${match.code}`;
+          if (match.nextSlot === 'A' && !targetMatch.isByeSlot) {
+            targetMatch.teamA = placeholder;
+          } else if (match.nextSlot === 'B' && targetMatch.isByeSlot !== 'B') {
+            targetMatch.teamB = placeholder;
+          }
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. RENDER ENGINE (BRACKET CARDS + SVG CONNECTOR LINES)
+    // -----------------------------------------------------------------------
+    const CARD_WIDTH = 275;
+    const CARD_HEIGHT = 86;
+
+    function renderAll() {
+      propagateWinners('murid');
+      propagateWinners('guru');
+
+      if (appState.currentCategory === 'summary') {
+        document.getElementById('bracketViewport').classList.add('hidden');
+        document.getElementById('categoryHeader').classList.add('hidden');
+        document.getElementById('summaryViewport').classList.remove('hidden');
+        renderSummaryView();
+      } else {
+        document.getElementById('bracketViewport').classList.remove('hidden');
+        document.getElementById('categoryHeader').classList.remove('hidden');
+        document.getElementById('summaryViewport').classList.add('hidden');
+        renderBracketTree(appState.currentCategory);
+      }
+    }
+
+    function renderBracketTree(categoryKey) {
+      const bracket = appState.data[categoryKey];
+      const matches = Object.values(bracket);
+
+      // Update Category Header & Stats
+      const isMurid = categoryKey === 'murid';
+      document.getElementById('categoryBadge').textContent = isMurid ? 'KATEGORI MURID' : 'KATEGORI GURU & KARYAWAN';
+      document.getElementById('categoryBadge').className = isMurid 
+        ? 'px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+        : 'px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30';
+      document.getElementById('categorySubBadge').textContent = isMurid 
+        ? 'Sistem Gugur • Babak 1 (M1-M9) hingga Final (M21)'
+        : 'Babak 32 Besar (Match 11-16) hingga Final Guru';
+      document.getElementById('categoryTitle').textContent = isMurid 
+        ? 'Bagan Pertandingan Badminton Kategori Murid'
+        : 'Bagan Pertandingan Badminton Kategori Guru (32 Besar)';
+
+      document.getElementById('statTeams').textContent = isMurid ? '18' : '11';
+      document.getElementById('statMatches').textContent = matches.length;
+      const completedCount = matches.filter(m => m.status === 'completed').length;
+      document.getElementById('statCompleted').textContent = completedCount;
+
+      // Calculate Canvas Dimensions
+      const maxX = Math.max(...matches.map(m => m.x)) + CARD_WIDTH + 60;
+      const maxY = Math.max(...matches.map(m => m.y)) + CARD_HEIGHT + 60;
+
+      const canvas = document.getElementById('bracketCanvas');
+      canvas.style.width = `${maxX}px`;
+      canvas.style.height = `${maxY}px`;
+
+      const svgLayer = document.getElementById('bracketSvgLayer');
+      svgLayer.setAttribute('width', maxX);
+      svgLayer.setAttribute('height', maxY);
+      svgLayer.innerHTML = '';
+
+      const cardsLayer = document.getElementById('bracketCardsLayer');
+      cardsLayer.innerHTML = '';
+
+      // Render Round Column Headers
+      const roundsMap = {};
+      matches.forEach(m => {
+        if (!roundsMap[m.round]) {
+          roundsMap[m.round] = { x: m.x, title: m.roundName.split(' (')[0] };
+        }
+      });
+
+      Object.values(roundsMap).forEach(col => {
+        const headerEl = document.createElement('div');
+        headerEl.className = 'absolute top-0 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-950/80 border border-slate-800 px-3 py-1 rounded-full';
+        headerEl.style.left = `${col.x}px`;
+        headerEl.style.top = `-12px`;
+        headerEl.textContent = col.title;
+        cardsLayer.appendChild(headerEl);
+      });
+
+      // Render SVG Connector Lines first
+      matches.forEach(match => {
+        if (match.nextMatch && bracket[match.nextMatch]) {
+          const target = bracket[match.nextMatch];
+          const startX = match.x + CARD_WIDTH;
+          const startY = match.y + (CARD_HEIGHT / 2) + 14;
+          const endX = target.x;
+          const endY = target.y + (match.nextSlot === 'A' ? 34 : 68);
+          const midX = startX + ((endX - startX) / 2);
+
+          const isHighlightedPath = match.winner !== null;
+          const strokeColor = isHighlightedPath ? '#10b981' : '#334155';
+          const strokeWidth = isHighlightedPath ? '2.5' : '2';
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          const d = `M ${startX} ${startY} L ${midX} ${startY} L ${midX} ${endY} L ${endX} ${endY}`;
+          path.setAttribute('d', d);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', strokeColor);
+          path.setAttribute('stroke-width', strokeWidth);
+          path.setAttribute('stroke-linejoin', 'round');
+          svgLayer.appendChild(path);
+        }
+      });
+
+      // Render Match Cards
+      const query = appState.searchQuery.trim().toLowerCase();
+      let matchedCount = 0;
+
+      matches.forEach(match => {
+        const isMatchSearchHit = query.length > 0 && (
+          match.teamA.toLowerCase().includes(query) ||
+          match.teamB.toLowerCase().includes(query) ||
+          match.code.toLowerCase().includes(query)
+        );
+        if (isMatchSearchHit) matchedCount++;
+
+        const card = document.createElement('div');
+        card.style.left = `${match.x}px`;
+        card.style.top = `${match.y + 14}px`;
+        card.style.width = `${CARD_WIDTH}px`;
+
+        const isFinal = match.isFinal;
+        const borderClass = isFinal 
+          ? 'border-amber-500/70 shadow-lg shadow-amber-500/10' 
+          : (match.status === 'live' ? 'border-amber-400' : 'border-slate-700/90');
+
+        card.className = `absolute rounded-xl bg-slate-900/95 border ${borderClass} shadow-md transition-all duration-200 overflow-hidden ${appState.isAdmin ? 'hover:border-emerald-400 hover:shadow-emerald-500/15 cursor-pointer group' : ''} ${isMatchSearchHit ? 'search-match-active' : ''}`;
+
+        if (appState.isAdmin) {
+          card.onclick = () => openMatchEditor(match.id);
+        }
+
+        // Status Pill
+        let statusBadge = '';
+        if (match.status === 'live') {
+          statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-400"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 live-dot"></span>LIVE</span>`;
+        } else if (match.status === 'completed') {
+          statusBadge = `<span class="text-[10px] font-bold text-emerald-400"><i class="fas fa-check-circle mr-0.5"></i>SELESAI</span>`;
+        } else {
+          statusBadge = `<span class="text-[10px] font-medium text-slate-500">JADWAL</span>`;
+        }
+
+        // Team A Row Styling
+        const isWinA = match.winner === 'A';
+        const isByeA = match.isByeSlot === 'A' || match.teamA.includes('BYE');
+        const rowAClass = isWinA 
+          ? 'bg-emerald-500/20 text-emerald-200 font-bold' 
+          : (isByeA ? 'bg-amber-500/10 text-amber-300 italic' : 'text-slate-200');
+
+        // Team B Row Styling
+        const isWinB = match.winner === 'B';
+        const isByeB = match.isByeSlot === 'B' || match.teamB.includes('BYE');
+        const rowBClass = isWinB 
+          ? 'bg-emerald-500/20 text-emerald-200 font-bold' 
+          : (isByeB ? 'bg-amber-500/10 text-amber-300 italic' : 'text-slate-200');
+
+        card.innerHTML = `
+          <!-- Card Header -->
+          <div class="px-2.5 py-1 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-extrabold tracking-wide ${isFinal ? 'text-amber-400' : 'text-emerald-400'}">
+                ${isFinal ? '<i class="fas fa-trophy mr-1"></i>' : ''}${match.code}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${statusBadge}
+              ${appState.isAdmin ? '<span class="text-[10px] text-slate-400 group-hover:text-emerald-400"><i class="fas fa-pen"></i></span>' : ''}
+            </div>
+          </div>
+
+          <!-- Team A -->
+          <div class="px-2.5 py-1.5 flex items-center justify-between gap-2 border-b border-slate-800/70 text-xs ${rowAClass}">
+            <div class="truncate flex-1" title="${escapeHtml(match.teamA)}">
+              ${isWinA ? '<i class="fas fa-caret-right text-emerald-400 mr-1"></i>' : ''}${escapeHtml(match.teamA)}
+            </div>
+            <span class="font-mono text-[11px] px-1.5 py-0.5 rounded ${isWinA ? 'bg-emerald-500 text-slate-950 font-extrabold' : 'bg-slate-800 text-slate-300'} shrink-0 min-w-[26px] text-center">
+              ${match.scoreA || '-'}
+            </span>
+          </div>
+
+          <!-- Team B -->
+          <div class="px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs ${rowBClass}">
+            <div class="truncate flex-1" title="${escapeHtml(match.teamB)}">
+              ${isWinB ? '<i class="fas fa-caret-right text-emerald-400 mr-1"></i>' : ''}${escapeHtml(match.teamB)}
+            </div>
+            <span class="font-mono text-[11px] px-1.5 py-0.5 rounded ${isWinB ? 'bg-emerald-500 text-slate-950 font-extrabold' : 'bg-slate-800 text-slate-300'} shrink-0 min-w-[26px] text-center">
+              ${match.scoreB || '-'}
+            </span>
+          </div>
+        `;
+
+        cardsLayer.appendChild(card);
+      });
+
+      // Update Search Feedback
+      const feedbackEl = document.getElementById('searchFeedback');
+      const feedbackText = document.getElementById('searchFeedbackText');
+      if (query.length > 0) {
+        feedbackEl.classList.remove('hidden');
+        feedbackText.innerHTML = matchedCount > 0 
+          ? `Ditemukan <strong>${matchedCount}</strong> kotak pertandingan untuk kata kunci "<strong>${escapeHtml(appState.searchQuery)}</strong>"`
+          : `Tidak ditemukan peserta dengan kata kunci "<strong>${escapeHtml(appState.searchQuery)}</strong>" pada kategori ini.`;
+      } else {
+        feedbackEl.classList.add('hidden');
+      }
+    }
+
+    function renderSummaryView() {
+      // Update Champions
+      const mFinal = appState.data.murid.M21;
+      if (mFinal && mFinal.winner) {
+        const champ = mFinal.winner === 'A' ? mFinal.teamA : mFinal.teamB;
+        const runner = mFinal.winner === 'A' ? mFinal.teamB : mFinal.teamA;
+        document.getElementById('muridChampionDisplay').textContent = champ;
+        document.getElementById('muridRunnerUpDisplay').textContent = `Runner-up: ${runner}`;
+      } else {
+        document.getElementById('muridChampionDisplay').textContent = 'Menunggu Hasil Final...';
+        document.getElementById('muridRunnerUpDisplay').textContent = 'Runner-up: -';
+      }
+
+      const gFinal = appState.data.guru.GFINAL;
+      if (gFinal && gFinal.winner) {
+        const champ = gFinal.winner === 'A' ? gFinal.teamA : gFinal.teamB;
+        const runner = gFinal.winner === 'A' ? gFinal.teamB : gFinal.teamA;
+        document.getElementById('guruChampionDisplay').textContent = champ;
+        document.getElementById('guruRunnerUpDisplay').textContent = `Runner-up: ${runner}`;
+      } else {
+        document.getElementById('guruChampionDisplay').textContent = 'Menunggu Hasil Final...';
+        document.getElementById('guruRunnerUpDisplay').textContent = 'Runner-up: -';
+      }
+
+      // Render Summary Lists
+      renderSummaryList('murid', 'summaryTableMurid');
+      renderSummaryList('guru', 'summaryTableGuru');
+    }
+
+    function renderSummaryList(categoryKey, containerId) {
+      const container = document.getElementById(containerId);
+      const matches = Object.values(appState.data[categoryKey]);
+      const query = appState.searchQuery.trim().toLowerCase();
+
+      const filtered = query 
+        ? matches.filter(m => m.teamA.toLowerCase().includes(query) || m.teamB.toLowerCase().includes(query) || m.code.toLowerCase().includes(query))
+        : matches;
+
+      container.innerHTML = filtered.map(m => `
+        <div class="p-3.5 hover:bg-slate-800/40 transition flex items-center justify-between gap-3 ${appState.isAdmin ? 'cursor-pointer' : ''}" ${appState.isAdmin ? `onclick="openMatchEditorForCategory('${categoryKey}', '${m.id}')"` : ''}>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-emerald-400">${m.code}</span>
+              <span class="text-[11px] text-slate-400">${m.roundName}</span>
+            </div>
+            <div class="text-xs ${m.winner === 'A' ? 'font-bold text-emerald-400' : 'text-slate-200'} truncate">
+              ${escapeHtml(m.teamA)} <span class="font-mono text-slate-400">(${m.scoreA || '-'})</span>
+            </div>
+            <div class="text-xs ${m.winner === 'B' ? 'font-bold text-emerald-400' : 'text-slate-200'} truncate mt-0.5">
+              ${escapeHtml(m.teamB)} <span class="font-mono text-slate-400">(${m.scoreB || '-'})</span>
+            </div>
+          </div>
+          <div class="shrink-0 text-right">
+            ${m.status === 'completed' 
+              ? '<span class="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-400">Selesai</span>'
+              : (m.status === 'live' 
+                ? '<span class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-400">Live</span>'
+                : '<span class="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-800 text-slate-400">Jadwal</span>')}
+          </div>
+        </div>
+      `).join('') || `<div class="p-6 text-center text-xs text-slate-500">Tidak ada pertandingan yang cocok.</div>`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. USER INTERACTIONS & ADMIN CONTROLS (EXPOSED TO WINDOW)
+    // -----------------------------------------------------------------------
+    window.switchCategory = function(cat) {
+      appState.currentCategory = cat;
+
+      const tabs = {
+        murid: document.getElementById('tabMurid'),
+        guru: document.getElementById('tabGuru'),
+        summary: document.getElementById('tabJadwal')
+      };
+
+      Object.entries(tabs).forEach(([key, el]) => {
+        if (key === cat) {
+          el.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-md shadow-emerald-600/25';
+        } else {
+          el.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white hover:bg-slate-800/70';
+        }
+      });
+
+      renderAll();
+    };
+
+    window.handleSearch = function(val) {
+      appState.searchQuery = val;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (val.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderAll();
+    };
+
+    window.clearSearch = function() {
+      appState.searchQuery = '';
+      document.getElementById('searchPlayerInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderAll();
+    };
+
+    // Admin Authentication
+    window.handleAdminAuthClick = function() {
+      if (appState.isAdmin) {
+        // Logout Admin
+        appState.isAdmin = false;
+        updateAdminUI();
+        showToast('Keluar dari Mode Admin. Kembali ke Mode Pengunjung.', 'info');
+        renderAll();
+      } else {
+        // Open Login Modal
+        document.getElementById('adminPasswordInput').value = '';
+        document.getElementById('loginErrorMsg').classList.add('hidden');
+        const modal = document.getElementById('adminLoginModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+      }
+    };
+
+    window.closeLoginModal = function() {
+      const modal = document.getElementById('adminLoginModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.submitAdminLogin = function(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPasswordInput').value;
+      if (input === ADMIN_PASS) {
+        appState.isAdmin = true;
+        closeLoginModal();
+        updateAdminUI();
+        showToast('Login Berhasil! Mode Admin Aktif.', 'success');
+        renderAll();
+      } else {
+        document.getElementById('loginErrorMsg').classList.remove('hidden');
+      }
+    };
+
+    function updateAdminUI() {
+      const modeBadge = document.getElementById('modeBadge');
+      const modeIcon = document.getElementById('modeIcon');
+      const modeText = document.getElementById('modeText');
+      const adminBtn = document.getElementById('adminAuthBtn');
+      const adminBtnText = document.getElementById('adminBtnText');
+      const adminBanner = document.getElementById('adminBanner');
+      const resetBtn = document.getElementById('adminResetBtn');
+
+      if (appState.isAdmin) {
+        modeBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300';
+        modeIcon.className = 'fas fa-user-shield text-emerald-400';
+        modeText.textContent = 'Mode Admin (Aktif - Dapat Mengedit)';
+        adminBtn.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-400 border border-slate-700 transition cursor-pointer';
+        adminBtn.querySelector('i').className = 'fas fa-sign-out-alt';
+        adminBtnText.textContent = 'Keluar Admin';
+        adminBanner.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+        resetBtn.classList.add('inline-flex');
+      } else {
+        modeBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300';
+        modeIcon.className = 'fas fa-eye text-sky-400';
+        modeText.textContent = 'Mode Pengunjung (Hanya Lihat)';
+        adminBtn.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 shadow-md shadow-amber-500/20 transition cursor-pointer';
+        adminBtn.querySelector('i').className = 'fas fa-lock';
+        adminBtnText.textContent = 'Login Admin';
+        adminBanner.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+        resetBtn.classList.remove('inline-flex');
+      }
+    }
+
+    // Match Editor Modal
+    let editingCategoryContext = null;
+
+    window.openMatchEditor = function(matchId) {
+      if (!appState.isAdmin) return;
+      openMatchEditorForCategory(appState.currentCategory, matchId);
+    };
+
+    window.openMatchEditorForCategory = function(catKey, matchId) {
+      if (!appState.isAdmin) return;
+      editingCategoryContext = catKey;
+      appState.editingMatchId = matchId;
+      const match = appState.data[catKey][matchId];
+      if (!match) return;
+
+      document.getElementById('editMatchBadge').textContent = `${match.code} • ${catKey.toUpperCase()}`;
+      document.getElementById('editMatchTitle').textContent = match.roundName;
+      document.getElementById('editTeamAName').value = match.teamA;
+      document.getElementById('editTeamAScore').value = match.scoreA || '';
+      document.getElementById('editTeamBName').value = match.teamB;
+      document.getElementById('editTeamBScore').value = match.scoreB || '';
+
+      // Set Status Radio
+      const statusRadios = document.querySelectorAll('input[name="matchStatus"]');
+      statusRadios.forEach(r => { r.checked = (r.value === match.status); });
+
+      // Set Winner Radio
+      document.getElementById('winnerRadioA').checked = (match.winner === 'A');
+      document.getElementById('winnerRadioB').checked = (match.winner === 'B');
+
+      const modal = document.getElementById('matchEditorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeMatchEditor = function() {
+      const modal = document.getElementById('matchEditorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      appState.editingMatchId = null;
+    };
+
+    window.clearMatchWinnerSelection = function() {
+      document.getElementById('winnerRadioA').checked = false;
+      document.getElementById('winnerRadioB').checked = false;
+    };
+
+    window.saveMatchEdit = async function(e) {
+      e.preventDefault();
+      if (!appState.isAdmin || !appState.editingMatchId || !editingCategoryContext) return;
+
+      const match = appState.data[editingCategoryContext][appState.editingMatchId];
+      match.teamA = document.getElementById('editTeamAName').value.trim() || match.teamA;
+      match.scoreA = document.getElementById('editTeamAScore').value.trim();
+      match.teamB = document.getElementById('editTeamBName').value.trim() || match.teamB;
+      match.scoreB = document.getElementById('editTeamBScore').value.trim();
+
+      const selectedStatus = document.querySelector('input[name="matchStatus"]:checked')?.value || 'upcoming';
+      const selectedWinner = document.querySelector('input[name="matchWinner"]:checked')?.value || null;
+
+      match.winner = selectedWinner;
+      if (selectedWinner && selectedStatus === 'upcoming') {
+        match.status = 'completed';
+      } else {
+        match.status = selectedStatus;
+      }
+
+      propagateWinners(editingCategoryContext);
+      closeMatchEditor();
+      renderAll();
+      await persistDataToCloud();
+      showToast(`Pertandingan ${match.code} tersimpan & terkirim ke semua perangkat!`, 'success');
+    };
+
+    // Reset Bracket
+    window.openResetModal = function() {
+      if (!appState.isAdmin) return;
+      const cat = appState.currentCategory === 'guru' ? 'Guru' : 'Murid';
+      document.getElementById('resetCategoryLabel').textContent = cat;
+      const modal = document.getElementById('resetConfirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeResetModal = function() {
+      const modal = document.getElementById('resetConfirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.confirmResetBracket = async function() {
+      if (!appState.isAdmin) return;
+      const targetCat = appState.currentCategory === 'guru' ? 'guru' : 'murid';
+      appState.data[targetCat] = targetCat === 'guru' ? getInitialGuruData() : getInitialMuridData();
+      closeResetModal();
+      renderAll();
+      await persistDataToCloud();
+      showToast(`Bagan kategori ${targetCat.toUpperCase()} di-reset di semua perangkat.`, 'info');
+    };
+
+    // Theme Toggle
+    window.toggleTheme = function() {
+      const html = document.documentElement;
+      const body = document.body;
+      const isDark = html.classList.contains('dark');
+
+      if (isDark) {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        body.classList.remove('bg-slate-950', 'text-slate-100');
+        body.classList.add('bg-slate-100', 'text-slate-900');
+        document.getElementById('themeIconDesktop').className = 'fas fa-moon text-slate-700';
+        document.getElementById('themeIconMobile').className = 'fas fa-moon text-slate-700';
+      } else {
+        html.classList.add('dark');
+        html.classList.remove('light');
+        body.classList.add('bg-slate-950', 'text-slate-100');
+        body.classList.remove('bg-slate-100', 'text-slate-900');
+        document.getElementById('themeIconDesktop').className = 'fas fa-sun text-amber-400';
+        document.getElementById('themeIconMobile').className = 'fas fa-sun text-amber-400';
+      }
+    };
+
+    // Toast Helper
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toastNotification');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMessage');
+
+      text.textContent = msg;
+      icon.className = type === 'success' 
+        ? 'fas fa-check-circle text-emerald-400 text-sm' 
+        : 'fas fa-info-circle text-amber-400 text-sm';
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initialize Application on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
